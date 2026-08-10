@@ -1,0 +1,66 @@
+name: leaderboard-dashboard
+region: blr1
+
+services:
+  - name: web
+    github:
+      repo: hardiksa/leaderboard-dashboard
+      branch: main
+      deploy_on_push: true
+    build_command: npm ci
+    run_command: node server.js
+    http_port: 8080
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    health_check:
+      http_path: /healthz
+    envs:
+      - key: PORT
+        value: "8080"
+        type: GENERAL
+      - key: NODE_ENV
+        value: production
+        type: GENERAL
+      - key: INGEST_SECRET
+        value: PLACEHOLDER
+        type: SECRET
+      - key: SESSION_SECRET
+        value: PLACEHOLDER
+        type: SECRET
+      - key: GOOGLE_CLIENT_ID
+        value: PLACEHOLDER
+        type: SECRET
+      - key: GOOGLE_CLIENT_SECRET
+        value: PLACEHOLDER
+        type: SECRET
+      - key: OAUTH_REDIRECT_URL
+        value: https://leaderboard.adiancevmukti.com/auth/callback
+        type: GENERAL
+      - key: ALLOWED_DOMAINS
+        value: adiance.com,vmukti.com
+        type: GENERAL
+      - key: PUBLIC_BASE_URL
+        value: https://leaderboard.adiancevmukti.com
+        type: GENERAL
+      - key: ADMIN_EMAILS
+        value: hardik@vmukti.com
+        type: GENERAL
+      - key: SPACES_KEY
+        value: PLACEHOLDER
+        type: SECRET
+      - key: SPACES_SECRET
+        value: PLACEHOLDER
+        type: SECRET
+      - key: SPACES_BUCKET
+        value: PLACEHOLDER
+        type: SECRET
+      - key: SPACES_REGION
+        value: PLACEHOLDER
+        type: SECRET
+      - key: SPACES_ENDPOINT
+        value: PLACEHOLDER
+        type: SECRET
+
+domains:
+  - domain: leaderboard.adiancevmukti.com
+    type: PRIMARY

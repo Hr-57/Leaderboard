@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Arena — Admin</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="logo-dot"></span>
+        Claude Arena — Admin
+      </div>
+      <div class="topbar-right">
+        <span id="live-clock" class="live-clock" title="Current time on this machine"></span>
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <a class="icon-btn" href="/" title="Back to board" aria-label="Back to board">←</a>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <nav class="admin-sidebar">
+        <button type="button" class="admin-sidebar-btn active" data-section="overview">⚙️ Overview</button>
+        <button type="button" class="admin-sidebar-btn" data-section="players-teams">🧑‍🤝‍🧑 Players &amp; Teams</button>
+        <button type="button" class="admin-sidebar-btn" data-section="quests-goals">🎯 Quests &amp; Goals</button>
+      </nav>
+
+      <main class="admin-content">
+      <div id="admin-status" class="admin-status hidden"></div>
+      <div id="data-freshness" class="admin-hint data-freshness"></div>
+
+      <div class="admin-section" data-section="overview">
+      <section class="admin-card">
+        <h2>Board</h2>
+        <label class="admin-field">
+          <span>Board title</span>
+          <input type="text" id="board-title" class="admin-input" maxlength="80" />
+        </label>
+        <label class="admin-toggle-row">
+          <input type="checkbox" id="show-spend" />
+          <span>Show net spend on the board</span>
+        </label>
+      </section>
+      </div>
+
+      <div class="admin-section hidden" data-section="players-teams">
+      <section class="admin-card">
+        <h2>Members</h2>
+        <p class="admin-hint">Hide a member from the public board, or override how their name displays there. Loaded from the "all time" window.</p>
+        <div id="members-list" class="members-list">
+          <p class="admin-hint">Loading members…</p>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <h2>Unassigned Users</h2>
+        <p class="admin-hint">Claude users not yet mapped to a team in the org chart — nobody is excluded, they just don't have a team assignment yet.</p>
+        <div id="unassigned-list" class="team-detail">
+          <p class="admin-hint">Loading…</p>
+        </div>
+      </section>
+      </div>
+
+      <div class="admin-section hidden" data-section="quests-goals">
+      <section class="admin-card">
+        <h2>Company Goal</h2>
+        <p class="admin-hint">A shared progress meter shown near the top of the board. Hidden entirely while disabled.</p>
+        <label class="admin-toggle-row">
+          <input type="checkbox" id="goal-enabled" />
+          <span>Enable company goal meter</span>
+        </label>
+        <div class="admin-grid">
+          <label class="admin-field">
+            <span>Label</span>
+            <input type="text" id="goal-label" class="admin-input" maxlength="80" placeholder="e.g. Q3 Requests Push" />
+          </label>
+          <label class="admin-field">
+            <span>Metric</span>
+            <select id="goal-metric" class="admin-input">
+              <option value="requests">Requests</option>
+              <option value="tokens">Tokens</option>
+              <option value="activityPoints">Activity points</option>
+              <option value="tms_completed">TMS completed</option>
+              <option value="tms_updates">TMS updates</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Target</span>
+            <input type="number" id="goal-target" class="admin-input" min="0" step="any" />
+          </label>
+          <label class="admin-field">
+            <span>Window</span>
+            <select id="goal-window" class="admin-input">
+              <option value="season">This season</option>
+              <option value="30d">Last 30 days</option>
+              <option value="all">All time</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <h2>Quests</h2>
+        <p class="admin-hint">Bonus-point challenges shown on the board once the collector computes progress for them.</p>
+        <div id="quests-list" class="quests-admin-list">
+          <p class="admin-hint">Loading quests…</p>
+        </div>
+
+        <h3>Add quest</h3>
+        <div class="admin-grid">
+          <label class="admin-field">
+            <span>Title</span>
+            <input type="text" id="quest-title" class="admin-input" maxlength="80" placeholder="e.g. Weekend Warrior" />
+          </label>
+          <label class="admin-field">
+            <span>Description</span>
+            <input type="text" id="quest-description" class="admin-input" maxlength="200" placeholder="Optional" />
+          </label>
+          <label class="admin-field">
+            <span>Metric</span>
+            <select id="quest-metric" class="admin-input">
+              <option value="requests">Requests</option>
+              <option value="tokens">Tokens</option>
+              <option value="activityPoints">Activity points</option>
+              <option value="tms_completed">TMS completed</option>
+              <option value="tms_updates">TMS updates</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Target</span>
+            <input type="number" id="quest-target" class="admin-input" min="0" step="any" />
+          </label>
+          <label class="admin-field">
+            <span>Bonus points</span>
+            <input type="number" id="quest-bonus" class="admin-input" min="0" step="any" value="0" />
+          </label>
+          <label class="admin-field">
+            <span>Scope</span>
+            <select id="quest-scope" class="admin-input">
+              <option value="individual">Individual</option>
+              <option value="team">Team</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Window</span>
+            <select id="quest-window" class="admin-input">
+              <option value="season">This season</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+            </select>
+          </label>
+          <label class="admin-toggle-row">
+            <input type="checkbox" id="quest-active" checked />
+            <span>Active</span>
+          </label>
+        </div>
+        <button class="admin-btn" id="add-quest-btn" type="button">+ Add quest</button>
+        <p class="admin-hint admin-note">Quests appear on the board once the collector's next push computes their progress from live usage.</p>
+      </section>
+      </div>
+
+
+      <div class="admin-section hidden" data-section="overview">
+      <section class="admin-card">
+        <h2>Season</h2>
+        <p class="admin-hint">Current season start: <strong id="season-start">—</strong></p>
+        <button class="admin-btn danger" id="reset-season-btn" type="button">Start new season (reset)</button>
+      </section>
+
+      <section class="admin-card">
+        <h2>Scoring</h2>
+        <div class="admin-grid">
+          <label class="admin-field">
+            <span>Request weight</span>
+            <input type="number" id="request-weight" class="admin-input" min="0" step="any" />
+          </label>
+          <label class="admin-field">
+            <span>Tokens per point</span>
+            <input type="number" id="tokens-per-point" class="admin-input" min="0" step="any" />
+          </label>
+          <label class="admin-field">
+            <span>Breadth bonus / extra product</span>
+            <input type="number" id="breadth-bonus" class="admin-input" min="0" step="any" />
+          </label>
+        </div>
+
+        <h3>Tier percentile cutoffs</h3>
+        <div id="tier-percentiles" class="admin-grid tiers"></div>
+
+        <p class="admin-hint admin-note">Scoring and tier changes take effect on the next collector cycle (~15 min). Board title, spend visibility, hidden members, and name overrides above apply instantly on refresh.</p>
+      </section>
+      </div>
+
+      <div class="admin-save-row">
+        <button class="admin-btn primary" id="save-btn" type="button">Save changes</button>
+        <span id="save-meta" class="admin-hint"></span>
+      </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

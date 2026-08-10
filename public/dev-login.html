@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Arena — Dev Sign In</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <span class="login-badge">DEV ONLY</span>
+      <h1 class="login-title">Sign in as…</h1>
+      <p class="login-subtitle">
+        Stands in for real Google sign-in while <code>DEV_AUTH_BYPASS=1</code>.
+        Pick an identity to test that role's actual access — this sets your
+        session through the same mechanism real login will use later, so
+        access control behaves identically once real Google OAuth replaces
+        this page.
+      </p>
+
+      <form method="post" action="/dev-login" class="dev-login-option">
+        <input type="hidden" name="email" value="hardik@vmukti.com" />
+        <input type="hidden" name="name" value="Hardik" />
+        <button type="submit" class="admin-btn primary dev-login-btn">
+          👑 Hardik — hardik@vmukti.com <span class="dev-login-tag">Admin</span>
+        </button>
+      </form>
+
+      <form method="post" action="/dev-login" class="dev-login-option">
+        <input type="hidden" name="email" value="hr@adiance.com" />
+        <input type="hidden" name="name" value="HR" />
+        <button type="submit" class="admin-btn dev-login-btn">
+          🙂 HR — hr@adiance.com <span class="dev-login-tag dev-login-tag-regular">Regular user</span>
+        </button>
+      </form>
+
+      <p class="login-note">
+        Logged in as the wrong person? <a href="/auth/logout">Sign out</a> and come back here.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

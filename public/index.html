@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Arena</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="logo-dot"></span>
+        <span id="board-title">Claude Arena</span>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn hidden" id="admin-link" href="/admin" title="Admin panel" aria-label="Admin panel">⚙️</a>
+        <button class="icon-btn" id="guide-btn" title="Scoring &amp; achievement guide" aria-label="Scoring and achievement guide">📖</button>
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <button class="user-chip" id="user-chip" title="Sign out">
+          <span class="avatar" id="user-avatar">?</span>
+          <span id="user-name">…</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="board-shell">
+      <nav id="view-toggle" class="board-sidebar hidden" role="tablist" aria-label="Players or Teams view">
+        <button type="button" id="view-players-btn" class="board-sidebar-btn active" role="tab" aria-selected="true">🧑‍💻 Players</button>
+        <button type="button" id="view-teams-btn" class="board-sidebar-btn" role="tab" aria-selected="false">🏳️ Teams</button>
+        <button type="button" id="view-tms-btn" class="board-sidebar-btn hidden" role="tab" aria-selected="false">📋 TMS</button>
+      </nav>
+
+      <div class="board-content">
+    <!-- Warming up state -->
+    <section id="warmup-state" class="state-screen hidden">
+      <div class="state-emoji">☕</div>
+      <h2>Warming up</h2>
+      <p>First standings arrive within ~15 minutes of the pusher's first run. Check back shortly.</p>
+    </section>
+
+    <!-- Skeleton (first paint) -->
+    <section id="skeleton-state" class="state-screen">
+      <div class="podium" style="margin-bottom:28px;">
+        <div class="podium-slot rank-2"><div class="skeleton" style="height:120px;"></div></div>
+        <div class="podium-slot rank-1"><div class="skeleton" style="height:150px;"></div></div>
+        <div class="podium-slot rank-3"><div class="skeleton" style="height:110px;"></div></div>
+      </div>
+      <div class="skeleton" style="height:200px;border-radius:16px;"></div>
+    </section>
+
+    <!-- Main content -->
+    <main id="main-content" class="hidden">
+      <div class="controls-row">
+        <div class="controls-left">
+          <select id="window-select" class="window-select" aria-label="Time window"></select>
+        </div>
+        <div class="freshness-wrap">
+          <span id="coverage-pill" class="pill building hidden">history still building</span>
+          <div class="freshness-card">
+            <div class="freshness-item">
+              <span class="freshness-dot" id="freshness-dot" title="Sync health"></span>
+              <div class="freshness-text">
+                <span class="freshness-label">Last Updated</span>
+                <span class="freshness-value" id="updated-ago">—</span>
+              </div>
+            </div>
+            <div class="freshness-divider"></div>
+            <div class="freshness-item">
+              <span class="freshness-icon">📅</span>
+              <div class="freshness-text">
+                <span class="freshness-label">Data Timestamp</span>
+                <span class="freshness-value" id="data-as-of">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="goal-meter" class="goal-meter hidden">
+        <div class="goal-meter-head">
+          <span id="goal-meter-label" class="goal-meter-label">Company Goal</span>
+          <span id="goal-meter-window" class="goal-meter-window"></span>
+        </div>
+        <div class="progress-track goal-meter-track">
+          <div id="goal-meter-fill" class="progress-fill goal-meter-fill" style="width:0%"></div>
+        </div>
+        <div class="goal-meter-foot">
+          <span id="goal-meter-numbers" class="goal-meter-numbers"></span>
+          <span id="goal-meter-pct" class="goal-meter-pct"></span>
+        </div>
+      </section>
+
+      <section id="quests-section" class="quests-section hidden">
+        <h2 class="quests-title">🎯 Active Quests</h2>
+        <div id="quests-list" class="quests-list"></div>
+      </section>
+
+      <div id="players-view">
+        <section id="spotlight-row" class="spotlight-row hidden">
+          <div id="champion-banner" class="champion-banner hidden"></div>
+          <div id="rising-star-card" class="rising-star-card hidden"></div>
+        </section>
+
+        <section id="hall-of-fame" class="hall-of-fame hidden">
+          <button id="hof-toggle" class="hof-toggle" type="button">
+            <span>🏛️ Hall of Fame</span>
+            <span id="hof-count" class="hof-count"></span>
+            <span class="hof-caret">▾</span>
+          </button>
+          <div id="hof-list" class="hof-list hidden"></div>
+        </section>
+
+        <section id="podium" class="podium"></section>
+
+        <section id="empty-state" class="state-screen hidden">
+          <div class="state-emoji">🌵</div>
+          <h2>No activity in this period yet</h2>
+          <p>Shorter windows fill in as usage posts — try 7 days or All time.</p>
+        </section>
+
+        <section id="your-card-wrap"></section>
+
+        <section id="list-section" class="list-section"></section>
+      </div>
+
+      <div id="teams-view" class="hidden">
+        <section id="team-spotlight-row" class="spotlight-row hidden">
+          <div id="team-champion-banner" class="champion-banner hidden"></div>
+          <div id="team-rising-card" class="rising-star-card hidden"></div>
+        </section>
+
+        <section id="team-hall-of-week" class="hall-of-fame hidden">
+          <button id="team-hof-toggle" class="hof-toggle" type="button">
+            <span>🏛️ Hall of the Week</span>
+            <span id="team-hof-count" class="hof-count"></span>
+            <span class="hof-caret">▾</span>
+          </button>
+          <div id="team-hof-list" class="hof-list hidden"></div>
+        </section>
+
+        <section id="team-podium" class="podium"></section>
+        <div id="team-podium-members" class="team-members hidden"></div>
+
+        <section id="team-stats-row" class="profile-stats-grid team-stats-row hidden"></section>
+
+        <section id="teams-list-section" class="teams-view">
+          <div class="teams-header">
+            <h2 class="teams-title">🏳️ Team standings</h2>
+            <span id="teams-window-note" class="teams-window-note"></span>
+          </div>
+          <div id="teams-list" class="teams-list"></div>
+        </section>
+
+        <section id="teams-empty-state" class="state-screen hidden">
+          <div class="state-emoji">🌵</div>
+          <h2>No team activity in this window yet</h2>
+          <p>Shorter windows fill in as usage posts — try 7 days or All time.</p>
+        </section>
+      </div>
+
+      <div id="tms-view" class="hidden">
+        <div class="tms-subnav" id="tms-subnav" role="tablist">
+          <button type="button" class="tms-subnav-btn active" data-tms-sub="status" role="tab" aria-selected="true">📋 Task Status</button>
+          <button type="button" class="tms-subnav-btn" data-tms-sub="teams" role="tab" aria-selected="false">👥 Teams &amp; Employees</button>
+        </div>
+
+        <div id="tms-sub-status">
+          <div class="teams-header">
+            <h2 class="teams-title">📋 TMS Task Status</h2>
+            <span class="teams-window-note">Admin only · real task data from TMS, grouped by team</span>
+          </div>
+          <details class="perf-legend-card" open>
+            <summary class="perf-legend-summary">ℹ️ What do Good / Watch / Poor mean?</summary>
+            <div class="achv-guide-list">
+              <div class="achv-guide-row"><span class="achv-guide-emoji">✅</span><div><div class="achv-guide-name">Good</div><div class="achv-guide-desc">Zero overdue and zero stale tasks — everything is on track, nothing sitting untouched.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">⚠️</span><div><div class="achv-guide-name">Watch</div><div class="achv-guide-desc">Overdue + stale tasks add up to 5 or fewer combined — a small backlog worth keeping an eye on.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🔴</span><div><div class="achv-guide-name">Poor</div><div class="achv-guide-desc">Overdue + stale tasks add up to more than 5 combined — a real backlog that needs attention.</div></div></div>
+            </div>
+          </details>
+          <div id="tms-list" class="tms-list"></div>
+        </div>
+
+        <div id="tms-sub-teams" class="hidden">
+          <div class="teams-header">
+            <h2 class="teams-title">👥 Teams &amp; Employees</h2>
+            <span id="perf-team-window-note" class="teams-window-note">Admin only</span>
+          </div>
+          <details class="perf-legend-card" open>
+            <summary class="perf-legend-summary">ℹ️ What do these tags mean?</summary>
+            <div class="achv-guide-list">
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🟢</span><div><div class="achv-guide-name">Excellent Performer</div><div class="achv-guide-desc">High Claude usage + high task completion — a top performer on both fronts.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🟠</span><div><div class="achv-guide-name">Needs Attention</div><div class="achv-guide-desc">High Claude usage but low task completion — using AI a lot, but tasks are slipping. Worth a check-in.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🔵</span><div><div class="achv-guide-name">Efficient Contributor</div><div class="achv-guide-desc">Low Claude usage but high task completion — getting things done without leaning heavily on AI.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🔴</span><div><div class="achv-guide-name">Needs Support</div><div class="achv-guide-desc">Low Claude usage and low task completion — may benefit from extra support or training.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">⚪</span><div><div class="achv-guide-name">Not Enough Data</div><div class="achv-guide-desc">No TMS record yet, or no Claude activity — too early to judge, not a mark against anyone.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">▲</span><div><div class="achv-guide-name">Improving / ▬ Stable / ▼ Declining</div><div class="achv-guide-desc">Trend compared to the start of this week — the same "season" the rest of the board resets every Monday.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🗓️</span><div><div class="achv-guide-name">Requests &amp; Score follow the window you pick above</div><div class="achv-guide-desc">Created/Completed/Overdue/Stale don't — TMS only ever provides one rolling 30-day snapshot per cycle, so those numbers stay the same no matter which window is selected.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🙈</span><div><div class="achv-guide-name">Hidden users never appear here</div><div class="achv-guide-desc">Anyone hidden from the public board (Admin → Members) is left out of every team and the Unassigned bucket too.</div></div></div>
+            </div>
+          </details>
+          <div id="perf-team-list" class="perf-team-list"></div>
+        </div>
+      </div>
+
+      <div id="tms-footnote" class="tms-footnote hidden"></div>
+    </main>
+      </div>
+    </div>
+  </div>
+
+  <button id="jump-fab" class="jump-fab hidden">🎯 Jump to me</button>
+
+  <div id="profile-modal" class="profile-modal-overlay hidden">
+    <div class="profile-modal-panel" role="dialog" aria-modal="true" aria-labelledby="profile-modal-name">
+      <button id="profile-modal-close" class="profile-modal-close" type="button" aria-label="Close profile">✕</button>
+      <div id="profile-modal-content" class="profile-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="guide-modal" class="profile-modal-overlay hidden">
+    <div class="profile-modal-panel" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <button id="guide-modal-close" class="profile-modal-close" type="button" aria-label="Close guide">✕</button>
+      <div class="profile-modal-content">
+        <div id="guide-modal-title" class="profile-modal-name" style="margin-bottom: 10px;">📖 Guide</div>
+
+        <div class="guide-tabs" role="tablist">
+          <button type="button" class="guide-tab-btn active" data-guide-tab="scoring" role="tab" aria-selected="true">How Scoring Works</button>
+          <button type="button" class="guide-tab-btn" data-guide-tab="achievements" role="tab" aria-selected="false">Achievement Guide</button>
+        </div>
+
+        <div class="guide-tab-panel" data-guide-tab="scoring">
+          <div class="profile-modal-status" style="text-align: left; padding: 0 0 14px;">Calculated automatically from real Claude usage — the exact same formula for everyone, fully transparent.</div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">The Formula</div>
+            <div class="scoring-formula-card">
+              <div class="scoring-formula-term">
+                <span class="scoring-formula-emoji">🔢</span>
+                <div><div class="scoring-formula-label">Every request</div><div class="scoring-formula-value">+10 pts</div></div>
+              </div>
+              <div class="scoring-formula-op">+</div>
+              <div class="scoring-formula-term">
+                <span class="scoring-formula-emoji">🪙</span>
+                <div><div class="scoring-formula-label">Every 200,000 tokens</div><div class="scoring-formula-value">+1 pt</div></div>
+              </div>
+              <div class="scoring-formula-op">+</div>
+              <div class="scoring-formula-term">
+                <span class="scoring-formula-emoji">🧭</span>
+                <div><div class="scoring-formula-label">Each extra tool used</div><div class="scoring-formula-value">+15%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">Worked Example</div>
+            <div class="scoring-example-card">
+              <div class="scoring-example-line">50 requests &nbsp;→&nbsp; 50 × 10 = <strong>500</strong></div>
+              <div class="scoring-example-line">4,000,000 tokens &nbsp;→&nbsp; 4,000,000 ÷ 200,000 = <strong>20</strong></div>
+              <div class="scoring-example-line">Subtotal &nbsp;→&nbsp; 500 + 20 = <strong>520</strong></div>
+              <div class="scoring-example-line">Used 2 tools &nbsp;→&nbsp; 520 × 1.15 ≈ <strong>598 points</strong></div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">Why This Way</div>
+            <div class="achv-guide-list">
+              <div class="achv-guide-row"><span class="achv-guide-emoji">📈</span><div><div class="achv-guide-name">Requests come first</div><div class="achv-guide-desc">Different tools use tokens very differently — scoring mainly by requests keeps it fair no matter which tool you use.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🪙</span><div><div class="achv-guide-name">Tokens still matter, just less</div><div class="achv-guide-desc">Token usage is shown on every profile — a real, important metric, just a smaller part of the score right now.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🧭</span><div><div class="achv-guide-name">Tool variety bonus</div><div class="achv-guide-desc">Using more than one Claude tool (Chat, Code, Cowork, API, Console) adds a bonus on top.</div></div></div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">Tiers</div>
+            <div class="tier-ladder">
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-legendary)">Legendary</span><span class="tier-ladder-desc">Top 5% of active users</span></div>
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-diamond)">Diamond</span><span class="tier-ladder-desc">Top 15%</span></div>
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-platinum)">Platinum</span><span class="tier-ladder-desc">Top 30%</span></div>
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-gold)">Gold</span><span class="tier-ladder-desc">Top 50%</span></div>
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-silver)">Silver</span><span class="tier-ladder-desc">Top 75%</span></div>
+              <div class="tier-ladder-row"><span class="tier-chip" style="background:var(--tier-bronze)">Bronze</span><span class="tier-ladder-desc">Everyone else</span></div>
+            </div>
+            <div class="profile-modal-status" style="text-align: left; padding-top: 10px;">Tiers are based on your rank among active users, not a fixed score — so they stay fair no matter how much the team's overall usage grows.</div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">Progress Bars</div>
+            <div class="achv-guide-list">
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🏅</span><div><div class="achv-guide-name">Tier Progress</div><div class="achv-guide-desc">Shows how many points you need to reach the next tier, based on today's rankings.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🎯</span><div><div class="achv-guide-name">Milestones</div><div class="achv-guide-desc">A separate bar tracks big round-number goals — like 10,000 requests or 1 million tokens — no matter your rank.</div></div></div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">How To Earn More Points</div>
+            <div class="achv-guide-list">
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🚀</span><div><div class="achv-guide-name">Be consistent</div><div class="achv-guide-desc">Regular daily use beats one huge session — steady activity compounds fast.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">🧭</span><div><div class="achv-guide-name">Try more tools</div><div class="achv-guide-desc">Chat, Claude Code, Cowork, API, and Console each add to your tool-variety bonus.</div></div></div>
+              <div class="achv-guide-row"><span class="achv-guide-emoji">📈</span><div><div class="achv-guide-name">Every request counts</div><div class="achv-guide-desc">Small, frequent tasks add up just as much as one big one — send that request.</div></div></div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">Achievements</div>
+            <div class="profile-modal-status" style="text-align: left; padding: 0;">Achievement tags reward specific patterns — consistency, tool variety, being most-improved, and more. See the <strong>Achievement Guide</strong> tab for the full list.</div>
+          </div>
+        </div>
+
+        <div class="guide-tab-panel hidden" data-guide-tab="achievements">
+          <div class="profile-modal-status" style="text-align: left; padding: 0 0 14px;">Earned automatically from real usage — no approval needed. You can hold several at once.</div>
+          <div class="achv-guide-list">
+            <div class="achv-guide-row"><span class="achv-guide-emoji">👑</span><div><div class="achv-guide-name">Claude Champion</div><div class="achv-guide-desc">Ranked #1 in this time period.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">⚡</span><div><div class="achv-guide-name">AI Power User</div><div class="achv-guide-desc">Among the top 10% most active users.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">🏋️</span><div><div class="achv-guide-name">Heavy Contributor</div><div class="achv-guide-desc">One of the highest token users.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">📈</span><div><div class="achv-guide-name">Productivity Pro</div><div class="achv-guide-desc">One of the highest request volumes.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">🧭</span><div><div class="achv-guide-name">Efficient Explorer</div><div class="achv-guide-desc">Uses 3+ different Claude tools.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">🔁</span><div><div class="achv-guide-name">Consistent Performer</div><div class="achv-guide-desc">Active 7+ days in a row.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">🚀</span><div><div class="achv-guide-name">Rising Fast</div><div class="achv-guide-desc">Climbed the most ranks this period.</div></div></div>
+            <div class="achv-guide-row"><span class="achv-guide-emoji">💡</span><div><div class="achv-guide-name">Cost Efficient</div><div class="achv-guide-desc">Best value earned per dollar spent.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/confetti.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
